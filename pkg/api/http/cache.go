@@ -39,7 +39,7 @@ func (s *Server) cacheWriteHandler(w http.ResponseWriter, r *http.Request) {
 
 	conn := s.pool.Get()
 	defer conn.Close()
-	_, err := conn.Do("SET", key, string(body))
+	_, err := conn.Do("SET", key, encodeCacheValue(s.config.CacheFormat, body))
 	if err != nil {
 		s.logger.Warn("cache set failed", zap.Error(err))
 		s.ErrorResponse(w, r, span, "cache set failed", http.StatusInternalServerError)
@@ -118,9 +118,16 @@ func (s *Server) cacheReadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	value, err := decodeCacheValue(s.config.CacheFormat, data)
+	if err != nil {
+		s.logger.Warn("cache value has an unsupported format", zap.String("key", key), zap.Error(err))
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
 	setRawResponseHeaders(w)
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(data))
+	w.Write(value)
 }
 
 func (s *Server) getCacheConn() (redis.Conn, error) {

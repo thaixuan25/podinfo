@@ -68,10 +68,12 @@ type Config struct {
 	RandomDelayMin        int           `mapstructure:"random-delay-min"`
 	RandomDelayMax        int           `mapstructure:"random-delay-max"`
 	RandomError           bool          `mapstructure:"random-error"`
+	RandomErrorPercent    int           `mapstructure:"random-error-percent"`
 	Unhealthy             bool          `mapstructure:"unhealthy"`
 	Unready               bool          `mapstructure:"unready"`
 	JWTSecret             string        `mapstructure:"jwt-secret"`
 	CacheServer           string        `mapstructure:"cache-server"`
+	CacheFormat           string        `mapstructure:"cache-format"`
 }
 
 type Server struct {
@@ -199,6 +201,9 @@ func (s *Server) registerMiddlewares() {
 	}
 	if s.config.RandomError {
 		s.router.Use(randomErrorMiddleware)
+	}
+	if s.config.RandomErrorPercent > 0 {
+		s.router.Use(newPercentErrorMiddleware(s.config.RandomErrorPercent))
 	}
 }
 

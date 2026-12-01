@@ -55,11 +55,13 @@ func main() {
 	fs.Int("random-delay-min", 0, "min for random delay: 0 by default")
 	fs.Int("random-delay-max", 5, "max for random delay: 5 by default")
 	fs.Bool("random-error", false, "1/3 chances of a random response error")
+	fs.Int("random-error-percent", 0, "percent (0-100) of requests answered with HTTP 500")
 	fs.Bool("unhealthy", false, "when set, healthy state is never reached")
 	fs.Bool("unready", false, "when set, ready state is never reached")
 	fs.Int("stress-cpu", 0, "number of CPU cores with 100 load")
 	fs.Int("stress-memory", 0, "MB of data to load into memory")
 	fs.String("cache-server", "", "Redis address in the format 'tcp://<host>:<port>'")
+	fs.String("cache-format", "v1", "cache value format: v1, expand, v2 or strict")
 	fs.String("otel-service-name", "", "service name for OpenTelemetry, when not set tracing and log export are disabled")
 
 	versionFlag := fs.BoolP("version", "v", false, "get version number")
