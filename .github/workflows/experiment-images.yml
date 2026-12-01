@@ -1,0 +1,53 @@
+name: experiment-images
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_tag:
+        description: "Tag image goc da qua CI, vi du sha-1a2b3c4"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { target: good, variant: a, tag: exp-good-a }
+          - { target: good, variant: b, tag: exp-good-b }
+          - { target: bad-5xx, tag: exp-5xx }
+          - { target: bad-slow, tag: exp-slow }
+          - { target: bad-light, tag: exp-light }
+          - { target: bad-cpu, tag: exp-cpu }
+          - { target: bad-mem, tag: exp-mem }
+          - { target: data-strict, tag: exp-data-strict }
+          - { target: data-v2, tag: exp-data-v2 }
+          - { target: data-expand, tag: exp-data-expand }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dat ten image
+        id: prep
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/podinfo" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build va day image thu nghiem
+        uses: docker/build-push-action@v7
+        with:
+          context: experiments
+          file: experiments/Dockerfile.exp
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            BASE_IMAGE=${{ steps.prep.outputs.image }}:${{ inputs.base_tag }}
+            VARIANT=${{ matrix.variant }}
+          tags: ${{ steps.prep.outputs.image }}:${{ matrix.tag }}

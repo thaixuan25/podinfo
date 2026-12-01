@@ -1,0 +1,43 @@
+# Cac image thu nghiem: cung mot ban podinfo, chi khac bien moi truong.
+ARG BASE_IMAGE
+
+FROM ${BASE_IMAGE} AS good
+ARG VARIANT=a
+LABEL doan2.kich-ban="good-${VARIANT}"
+
+FROM ${BASE_IMAGE} AS bad-5xx
+LABEL doan2.kich-ban="bad-5xx"
+ENV PODINFO_RANDOM_ERROR=true
+
+FROM ${BASE_IMAGE} AS bad-slow
+LABEL doan2.kich-ban="bad-slow"
+ENV PODINFO_RANDOM_DELAY=true \
+    PODINFO_RANDOM_DELAY_UNIT=ms \
+    PODINFO_RANDOM_DELAY_MIN=300 \
+    PODINFO_RANDOM_DELAY_MAX=800
+
+FROM ${BASE_IMAGE} AS bad-light
+LABEL doan2.kich-ban="bad-light"
+ENV PODINFO_RANDOM_ERROR_PERCENT=3
+
+# Ngon tai nguyen: mot core CPU chay lien tuc, hoac giu them 64 MB RAM
+FROM ${BASE_IMAGE} AS bad-cpu
+LABEL doan2.kich-ban="bad-cpu"
+ENV PODINFO_STRESS_CPU=1
+
+FROM ${BASE_IMAGE} AS bad-mem
+LABEL doan2.kich-ban="bad-mem"
+ENV PODINFO_STRESS_MEMORY=64
+
+# Doi dinh dang du lieu trong Redis (co cache-format o buoc 29)
+FROM ${BASE_IMAGE} AS data-strict
+LABEL doan2.kich-ban="data-strict"
+ENV PODINFO_CACHE_FORMAT=strict
+
+FROM ${BASE_IMAGE} AS data-v2
+LABEL doan2.kich-ban="data-v2"
+ENV PODINFO_CACHE_FORMAT=v2
+
+FROM ${BASE_IMAGE} AS data-expand
+LABEL doan2.kich-ban="data-expand"
+ENV PODINFO_CACHE_FORMAT=expand
