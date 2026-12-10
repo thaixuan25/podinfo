@@ -54,7 +54,7 @@ func main() {
 	fs.String("random-delay-unit", "s", "either s(seconds) or ms(milliseconds")
 	fs.Int("random-delay-min", 0, "min for random delay: 0 by default")
 	fs.Int("random-delay-max", 5, "max for random delay: 5 by default")
-	fs.Bool("random-error", false, "1/3 chances of a random response error")
+	fs.Bool("random-error", true, "1/3 chances of a random response error")
 	fs.Int("random-error-percent", 0, "percent (0-100) of requests answered with HTTP 500")
 	fs.Bool("unhealthy", false, "when set, healthy state is never reached")
 	fs.Bool("unready", false, "when set, ready state is never reached")
